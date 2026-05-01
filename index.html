@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习教练 - 费曼学习法 × 艾宾浩斯复习 × 知识图谱</title>
+<meta name="description" content="用费曼学习法真正学会，串联已有知识，持久化记录，智能复习提醒">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#6366f1;--primary-light:#e0e7ff;--primary-dark:#4f46e5;--accent:#f59e0b;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--success:#10b981;--danger:#ef4444;--warn:#f59e0b;--purple:#8b5cf6;--pink:#ec4899}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-brand{font-size:18px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-light)}
+
+/* Hero */
+.hero{text-align:center;padding:60px 20px 40px;background:linear-gradient(135deg,#eef2ff 0%,#f0fdf4 50%,#fef3c7 100%);border-radius:0 0 32px 32px}
+.hero h1{font-size:36px;font-weight:800;margin-bottom:12px}
+.hero h1 span{color:var(--primary)}
+.hero p{color:var(--muted);font-size:16px;max-width:600px;margin:0 auto 28px}
+.hero-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:900px;margin:0 auto}
+.hero-card{background:var(--card);border-radius:12px;padding:20px 12px;border:1px solid var(--border);cursor:pointer;transition:.2s;text-align:center;text-decoration:none;color:var(--text)}
+.hero-card:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(99,102,241,.12);transform:translateY(-2px);text-decoration:none}
+.hero-card .icon{font-size:32px;margin-bottom:8px}
+.hero-card .label{font-weight:600;font-size:14px}
+.hero-card .desc{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Sections */
+section{max-width:1100px;margin:0 auto;padding:40px 20px}
+.section-title{font-size:26px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.section-desc{color:var(--muted);margin-bottom:24px;font-size:15px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;transition:.2s}
+.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:10px 18px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Chat */
+.chat-box{display:flex;flex-direction:column;height:500px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card)}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{max-width:80%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.7;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chat-msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.chat-msg.ai{align-self:flex-start;background:#f1f5f9;border-bottom-left-radius:4px}
+.chat-msg .mastery-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px}
+.mastery-high{background:#d1fae5;color:#065f46}
+.mastery-mid{background:#fef3c7;color:#92400e}
+.mastery-low{background:#fef2f2;color:#991b1b}
+.chat-input-bar{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:#fafbfc}
+.chat-input-bar input{flex:1;padding:10px 16px;border:1px solid var(--border);border-radius:10px;font-size:14px;outline:none;transition:.2s}
+.chat-input-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.chat-input-bar button{padding:10px 20px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.chat-input-bar button:hover{background:var(--primary-dark)}
+
+/* Topic Selector */
+.topic-selector{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.topic-chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-size:13px;cursor:pointer;transition:.2s;background:var(--card)}
+.topic-chip:hover,.topic-chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+
+/* Concept Cards */
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:.2s;cursor:pointer;position:relative;overflow:hidden}
+.concept-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+.concept-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.concept-card.type-learned::before{background:var(--success)}
+.concept-card.type-review::before{background:var(--warn)}
+.concept-card.type-weak::before{background:var(--danger)}
+.concept-card .cc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.concept-card .cc-title{font-size:16px;font-weight:700}
+.concept-card .cc-date{font-size:12px;color:var(--muted)}
+.concept-card .cc-desc{font-size:13px;color:var(--muted);margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.concept-card .cc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.concept-card .cc-tag{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.tag-feynman{background:#ede9fe;color:#6d28d9}
+.tag-ebbinghaus{background:#fef3c7;color:#92400e}
+.tag-connection{background:#d1fae5;color:#065f46}
+.concept-card .cc-mastery{display:flex;align-items:center;gap:8px}
+.mastery-bar{flex:1;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+.mastery-fill{height:100%;border-radius:3px;transition:width .6s}
+.mastery-text{font-size:12px;font-weight:700;min-width:40px;text-align:right}
+
+/* Knowledge Graph */
+.graph-container{position:relative;width:100%;height:420px;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}
+.graph-canvas{width:100%;height:100%}
+.graph-legend{position:absolute;bottom:12px;left:12px;display:flex;gap:12px;background:rgba(255,255,255,.9);padding:8px 14px;border-radius:10px;font-size:12px}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* Calendar */
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:20px}
+.cal-header{font-size:13px;font-weight:600;color:var(--muted);text-align:center;padding:8px}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:14px;cursor:pointer;transition:.2s;border:1px solid transparent;position:relative}
+.cal-day:hover{background:var(--primary-light)}
+.cal-day.today{border-color:var(--primary);font-weight:700}
+.cal-day.has-review{background:var(--primary-light)}
+.cal-day.has-review::after{content:attr(data-count);position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--primary);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.cal-day.empty{pointer-events:none}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav h3{font-size:18px;font-weight:700}
+.cal-nav button{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;transition:.2s}
+.cal-nav button:hover{border-color:var(--primary)}
+
+/* Review Queue */
+.review-queue{display:flex;flex-direction:column;gap:10px}
+.review-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;transition:.2s;cursor:pointer}
+.review-item:hover{border-color:var(--primary);background:var(--primary-light)}
+.review-item .ri-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.ri-icon.overdue{background:#fef2f2}
+.ri-icon.today{background:#eff6ff}
+.ri-icon.upcoming{background:#f0fdf4}
+.review-item .ri-info{flex:1}
+.review-item .ri-title{font-weight:600;font-size:14px}
+.review-item .ri-meta{font-size:12px;color:var(--muted)}
+.review-item .ri-action{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:.2s}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center}
+.stat-card .stat-val{font-size:32px;font-weight:800;margin-bottom:4px}
+.stat-card .stat-label{font-size:13px;color:var(--muted)}
+.stat-card .stat-change{font-size:12px;margin-top:4px;font-weight:600}
+.stat-change.up{color:var(--success)}
+.stat-change.down{color:var(--danger)}
+
+/* Chart placeholder */
+.chart-area{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+.chart-bar-group{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:10px}
+.chart-bar{flex:1;border-radius:6px 6px 0 0;transition:height .6s;position:relative;min-width:20px}
+.chart-bar:hover{opacity:.85}
+.chart-bar::after{content:attr(data-label);position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.chart-bar::before{content:attr(data-val);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--text)}
+
+/* Report */
+.report-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+.report-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.report-header h3{font-size:18px;font-weight:700}
+.report-period{font-size:13px;color:var(--muted);padding:4px 12px;border-radius:8px;background:#f1f5f9}
+
+/* Checklist */
+.checklist{list-style:none;padding:0}
+.checklist li{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.checklist li:last-child{border-bottom:none}
+.check-icon{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;margin-top:2px}
+.check-done{background:#d1fae5;color:#065f46}
+.check-pending{background:#fef3c7;color:#92400e}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:13px;font-weight:600;color:var(--muted)}
+.form-group select,.form-group input{padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:15px;outline:none;transition:.2s;background:var(--card)}
+.form-group select:focus,.form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+
+/* Buttons */
+.btn{padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;border:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:var(--card);color:var(--primary);border:1px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-success{background:var(--success);color:#fff}
+.btn-sm{padding:6px 14px;font-size:13px}
+
+/* Compare */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare-col .card{border-top:3px solid var(--primary)}
+.compare-col:last-child .card{border-top-color:var(--success)}
+
+/* Timeline */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:20px}
+.timeline-item::before{content:'';position:absolute;left:-22px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 2px var(--primary)}
+.timeline-step{font-weight:700;color:var(--primary);font-size:15px}
+.timeline-text{font-size:14px;color:var(--text);margin-top:2px}
+.timeline-tip{font-size:13px;color:var(--muted);margin-top:2px;font-style:italic}
+
+/* Empty State */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:15px;margin-bottom:16px}
+
+/* Footer */
+footer{max-width:1100px;margin:40px auto 0;padding:24px 20px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:13px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;background:var(--text);color:#fff;border-radius:12px;font-size:14px;font-weight:500;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* Responsive */
+@media(max-width:768px){
+  body{font-size:15px}
+  section{padding:28px 16px}
+  nav{position:fixed;bottom:0;top:auto;left:0;right:0;z-index:200;border-bottom:none;border-top:1px solid var(--border);padding:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px)}
+  .nav-inner{height:56px;justify-content:center}
+  .nav-brand{display:none}
+  .nav-links{display:flex!important;gap:0;width:100%;justify-content:space-around}
+  .nav-links a{flex:1;text-align:center;padding:8px 4px;border-radius:0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+  .nav-links a::before{font-size:18px}
+  .nav-links a:nth-child(1)::before{content:'🧠'}
+  .nav-links a:nth-child(2)::before{content:'📚'}
+  .nav-links a:nth-child(3)::before{content:'📅'}
+  .nav-links a:nth-child(4)::before{content:'📊'}
+  .nav-links a:nth-child(5)::before{content:'⚙️'}
+  body{padding-bottom:56px}
+  .hero{padding:36px 16px 28px;border-radius:0 0 24px 24px}
+  .hero h1{font-size:24px;line-height:1.3}
+  .hero-cards{grid-template-columns:repeat(3,1fr);gap:10px;max-width:100%}
+  .hero-card{padding:14px 8px}
+  .hero-card .icon{font-size:26px}
+  .section-title{font-size:20px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .compare-grid,.settings-grid{grid-template-columns:1fr}
+  .concept-grid{grid-template-columns:1fr}
+  .chat-box{height:400px}
+  .graph-container{height:300px}
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+<div class="nav-inner">
+  <div class="nav-brand">🧠 学习教练</div>
+  <div class="nav-links">
+    <a href="#workspace" class="active">学习</a>
+    <a href="#knowledge">知识库</a>
+    <a href="#review">复习</a>
+    <a href="#report">报告</a>
+    <a href="#settings">设置</a>
+  </div>
+</div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>用费曼学习法<span>真正学会</span></h1>
+  <p>不是死记硬背，而是理解、串联、内化。AI教练引导你深度学习，自动创建复习计划。</p>
+  <div class="hero-cards">
+    <a href="#workspace" class="hero-card">
+      <div class="icon">💬</div>
+      <div class="label">费曼对话</div>
+      <div class="desc">用大白话解释</div>
+    </a>
+    <a href="#workspace" class="hero-card" onclick="switchSection('workspace');setTimeout(()=>switchTab(document.querySelector('#workspace .tab'),'tab-cards'),100)">
+      <div class="icon">📝</div>
+      <div class="label">概念卡</div>
+      <div class="desc">3种模板可选</div>
+    </a>
+    <a href="#knowledge" class="hero-card">
+      <div class="icon">🔗</div>
+      <div class="label">知识图谱</div>
+      <div class="desc">串联已有知识</div>
+    </a>
+    <a href="#review" class="hero-card">
+      <div class="icon">📅</div>
+      <div class="label">智能复习</div>
+      <div class="desc">艾宾浩斯曲线</div>
+    </a>
+    <a href="#report" class="hero-card">
+      <div class="icon">📊</div>
+      <div class="label">学习报告</div>
+      <div class="desc">掌握度追踪</div>
+    </a>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- Section 1: 学习工作台          -->
+<!-- ============================== -->
+<section id="workspace">
+  <div class="section-title">🧠 学习工作台</div>
+  <div class="section-desc">用费曼学习法深度理解，AI教练会追问验证，确保你真正学会</div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tab-chat')">💬 费曼对话</div>
+    <div class="tab" onclick="switchTab(this,'tab-cards')">📝 概念卡</div>
+    <div class="tab" onclick="switchTab(this,'tab-connections')">🔗 知识串联</div>
+  </div>
+
+  <!-- Tab: 费曼对话 -->
+  <div id="tab-chat" class="tab-content active">
+    <div class="topic-selector" id="topic-selector">
+      <div class="topic-chip active" onclick="selectTopic(this,'新主题')">✨ 新主题</div>
+      <div class="topic-chip" onclick="selectTopic(this,'递归')">递归</div>
+      <div class="topic-chip" onclick="selectTopic(this,'贝叶斯定理')">贝叶斯定理</div>
+      <div class="topic-chip" onclick="selectTopic(this,'TCP三次握手')">TCP三次握手</div>
+    </div>
+    <div class="chat-box" id="chat-box">
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg ai">
+          <div>👋 你好！我是你的学习教练。</div>
+          <div style="margin-top:8px">我会用<strong>费曼学习法</strong>帮你真正理解一个概念——不是死记硬背，而是能用自己的话解释清楚。</div>
+          <div style="margin-top:8px">你想学什么？直接输入主题，或点击上方标签选择。</div>
+        </div>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="chat-input" placeholder="输入你想学的主题，如：递归、量子力学、机会成本..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button onclick="sendMsg()">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: 概念卡 -->
+  <div id="tab-cards" class="tab-content">
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="showTemplateSelect()">➕ 生成概念卡</button>
+      <button class="btn btn-outline btn-sm" onclick="filterCards('all')">全部</button>
+      <button class="btn btn-outline btn-sm" onclick="filterCards('learned')">✅ 已掌握</button>
+      <button class="btn btn-outline btn-sm" onclick="filterCards('review')">⚠️ 待复习</button>
+      <button class="btn btn-outline btn-sm" onclick="filterCards('weak')">🔴 薄弱</button>
+    </div>
+    <div class="concept-grid" id="concept-grid">
+      <!-- Dynamic -->
+    </div>
+  </div>
+
+  <!-- Tab: 知识串联 -->
+  <div id="tab-connections" class="tab-content">
+    <div class="card" style="background:linear-gradient(135deg,#eef2ff,#f0fdf4);border-color:#c7d2fe">
+      <h3 style="margin-bottom:8px">🔗 知识串联</h3>
+      <p style="font-size:14px;color:var(--muted)">学习不是孤岛。新知识应该和你已有的认知网络连接起来。</p>
+    </div>
+    <div class="compare-grid" style="margin-top:16px">
+      <div class="compare-col">
+        <div class="card">
+          <h3 style="margin-bottom:12px">🔗 已发现的关联</h3>
+          <div id="connections-list">
+            <div class="empty-state" style="padding:30px">
+              <div class="empty-icon">🔍</div>
+              <p>开始学习后，知识关联会自动出现</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="card">
+          <h3 style="margin-bottom:12px">💡 串联维度</h3>
+          <ul class="checklist">
+            <li><span class="check-icon" style="background:#ede9fe;color:#6d28d9">似</span><div><strong>相似概念</strong><br><span style="font-size:13px;color:var(--muted)">"这和你之前学的XX很像，区别是..."</span></div></li>
+            <li><span class="check-icon" style="background:#fef2f2;color:#991b1b">反</span><div><strong>对立概念</strong><br><span style="font-size:13px;color:var(--muted)">"这和XX正好相反..."</span></div></li>
+            <li><span class="check-icon" style="background:#dbeafe;color:#1e40af">前</span><div><strong>前置概念</strong><br><span style="font-size:13px;color:var(--muted)">"要理解这个，需要先知道XX..."</span></div></li>
+            <li><span class="check-icon" style="background:#d1fae5;color:#065f46">用</span><div><strong>应用延伸</strong><br><span style="font-size:13px;color:var(--muted)">"这让我想到你之前关注的XX问题..."</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== -->
+<!-- Section 2: 知识库              -->
+<!-- ============================== -->
+<section id="knowledge">
+  <div class="section-title">📚 知识库</div>
+  <div class="section-desc">浏览所有已学概念，查看知识图谱，发现隐藏关联</div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tab-graph')">🕸️ 知识图谱</div>
+    <div class="tab" onclick="switchTab(this,'tab-list')">📋 概念列表</div>
+  </div>
+
+  <!-- Tab: 知识图谱 -->
+  <div id="tab-graph" class="tab-content active">
+    <div class="graph-container">
+      <canvas class="graph-canvas" id="graph-canvas"></canvas>
+      <div class="graph-legend">
+        <span><span class="legend-dot" style="background:var(--success)"></span>已掌握</span>
+        <span><span class="legend-dot" style="background:var(--warn)"></span>待复习</span>
+        <span><span class="legend-dot" style="background:var(--danger)"></span>薄弱</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: 概念列表 -->
+  <div id="tab-list" class="tab-content">
+    <div style="margin-bottom:16px">
+      <input type="text" placeholder="🔍 搜索概念..." style="width:100%;padding:10px 16px;border:1px solid var(--border);border-radius:10px;font-size:14px;outline:none" oninput="searchConcepts(this.value)">
+    </div>
+    <div id="concept-list">
+      <!-- Dynamic -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================== -->
+<!-- Section 3: 复习中心            -->
+<!-- ============================== -->
+<section id="review">
+  <div class="section-title">📅 复习中心</div>
+  <div class="section-desc">基于艾宾浩斯曲线 + 贝叶斯掌握度，智能安排复习计划</div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tab-calendar')">📅 复习日历</div>
+    <div class="tab" onclick="switchTab(this,'tab-queue')">📋 今日复习</div>
+    <div class="tab" onclick="switchTab(this,'tab-mastery')">📊 掌握度</div>
+  </div>
+
+  <!-- Tab: 复习日历 -->
+  <div id="tab-calendar" class="tab-content active">
+    <div class="cal-nav">
+      <button onclick="changeMonth(-1)">◀</button>
+      <h3 id="cal-month-label">2026年5月</h3>
+      <button onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="calendar-grid" id="calendar-grid">
+      <!-- Dynamic -->
+    </div>
+    <div class="card" id="cal-detail" style="display:none">
+      <h3 id="cal-detail-title"></h3>
+      <div id="cal-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Tab: 今日复习 -->
+  <div id="tab-queue" class="tab-content">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)" id="review-overdue">0</div>
+        <div class="stat-label">已逾期</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--primary)" id="review-today">0</div>
+        <div class="stat-label">今日待复习</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)" id="review-done">0</div>
+        <div class="stat-label">已完成</div>
+      </div>
+    </div>
+    <div class="review-queue" id="review-queue">
+      <!-- Dynamic -->
+    </div>
+  </div>
+
+  <!-- Tab: 掌握度 -->
+  <div id="tab-mastery" class="tab-content">
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)" id="mastery-deep">0</div>
+        <div class="stat-label">深度内化 (&gt;85%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--primary)" id="mastery-skilled">0</div>
+        <div class="stat-label">熟练掌握 (70-85%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--warn)" id="mastery-basic">0</div>
+        <div class="stat-label">基本掌握 (50-70%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)" id="mastery-weak">0</div>
+        <div class="stat-label">薄弱 (&lt;50%)</div>
+      </div>
+    </div>
+    <div id="mastery-list">
+      <!-- Dynamic -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================== -->
+<!-- Section 4: 学习报告            -->
+<!-- ============================== -->
+<section id="report">
+  <div class="section-title">📊 学习报告</div>
+  <div class="section-desc">回顾你的学习轨迹，发现进步与不足</div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tab-overview')">📈 总览</div>
+    <div class="tab" onclick="switchTab(this,'tab-weekly')">📅 周报</div>
+    <div class="tab" onclick="switchTab(this,'tab-trend')">📉 趋势</div>
+  </div>
+
+  <!-- Tab: 总览 -->
+  <div id="tab-overview" class="tab-content active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--primary)" id="stat-total">0</div>
+        <div class="stat-label">已学概念</div>
+        <div class="stat-change up" id="stat-total-change"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)" id="stat-mastered">0</div>
+        <div class="stat-label">已掌握</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--warn)" id="stat-streak">0</div>
+        <div class="stat-label">连续学习天数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--purple)" id="stat-avg-mastery">0%</div>
+        <div class="stat-label">平均掌握度</div>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="chart-area">
+        <h3 style="margin-bottom:16px;font-size:16px">📊 本周学习量</h3>
+        <div class="chart-bar-group" id="weekly-chart">
+          <!-- Dynamic -->
+        </div>
+      </div>
+      <div class="chart-area">
+        <h3 style="margin-bottom:16px;font-size:16px">🎯 掌握度分布</h3>
+        <div class="chart-bar-group" id="mastery-chart">
+          <!-- Dynamic -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: 周报 -->
+  <div id="tab-weekly" class="tab-content">
+    <div class="report-card" id="weekly-report">
+      <!-- Dynamic -->
+    </div>
+  </div>
+
+  <!-- Tab: 趋势 -->
+  <div id="tab-trend" class="tab-content">
+    <div class="chart-area">
+      <h3 style="margin-bottom:16px;font-size:16px">📈 学习趋势（近30天）</h3>
+      <div class="chart-bar-group" id="trend-chart" style="height:200px">
+        <!-- Dynamic -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== -->
+<!-- Section 5: 设置                -->
+<!-- ============================== -->
+<section id="settings">
+  <div class="section-title">⚙️ 设置</div>
+  <div class="section-desc">管理你的学习偏好和数据</div>
+
+  <div class="settings-grid">
+    <div class="card">
+      <h3 style="margin-bottom:16px">📂 学习记录</h3>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>存储路径</label>
+        <input type="text" id="set-path" value="./学习记录/" placeholder="学习记录保存路径">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>默认概念卡模板</label>
+        <select id="set-template">
+          <option value="simple">简洁版</option>
+          <option value="standard" selected>标准版</option>
+          <option value="detailed">详细版</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">保存设置</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px">🔔 复习提醒</h3>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>提醒方式</label>
+        <select id="set-reminder">
+          <option value="browser">浏览器通知</option>
+          <option value="none">不提醒</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>每日提醒时间</label>
+        <input type="time" id="set-time" value="09:00">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">保存设置</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px">💾 数据管理</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="exportData()">📤 导出所有数据</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()">📥 导入数据</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="clearAllData()">🗑️ 清空所有数据</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px">📊 学习数据一览</h3>
+      <ul class="checklist">
+        <li><span class="check-icon check-done">✓</span><span>已学概念：<strong id="set-concept-count">0</strong></span></li>
+        <li><span class="check-icon check-done">✓</span><span>学习记录：<strong id="set-record-count">0</strong> 条</span></li>
+        <li><span class="check-icon check-done">✓</span><span>复习完成：<strong id="set-review-count">0</strong> 次</span></li>
+        <li><span class="check-icon check-pending">!</span><span>存储使用：<strong id="set-storage">0</strong> KB</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🧠 学习教练 · 基于费曼学习法 × 艾宾浩斯曲线 × 贝叶斯掌握度追踪</p>
+  <p style="margin-top:4px">数据存储在浏览器本地，不会上传到任何服务器</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== Data Layer ====================
+const DB_KEY = 'learning_coach_data';
+
+function loadData() {
+  const raw = localStorage.getItem(DB_KEY);
+  if (!raw) return getDefaultData();
+  try { return JSON.parse(raw); } catch { return getDefaultData(); }
+}
+
+function saveData(data) {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+  refreshAll();
+}
+
+function getDefaultData() {
+  return {
+    concepts: [],
+    records: [],
+    reviews: [],
+    connections: [],
+    settings: { path: './学习记录/', template: 'standard', reminder: 'browser', time: '09:00' },
+    streak: 0,
+    lastStudyDate: null
+  };
+}
+
+// Demo data for first visit
+function loadDemoData() {
+  const today = new Date().toISOString().split('T')[0];
+  const d1 = new Date(); d1.setDate(d1.getDate() - 2); const ds1 = d1.toISOString().split('T')[0];
+  const d2 = new Date(); d2.setDate(d2.getDate() - 5); const ds2 = d2.toISOString().split('T')[0];
+  const d3 = new Date(); d3.setDate(d3.getDate() - 8); const ds3 = d3.toISOString().split('T')[0];
+  const d4 = new Date(); d4.setDate(d4.getDate() + 1); const ds4 = d4.toISOString().split('T')[0];
+  const d5 = new Date(); d5.setDate(d5.getDate() + 3); const ds5 = d5.toISOString().split('T')[0];
+
+  return {
+    concepts: [
+      { id: 'c1', name: '递归', desc: '函数调用自身的编程技术，必须有终止条件', date: ds3, mastery: 0.75, tags: ['编程','算法'], template: 'standard', status: 'learned' },
+      { id: 'c2', name: '贝叶斯定理', desc: '根据新证据更新概率的数学公式 P(A|B) = P(B|A)·P(A)/P(B)', date: ds2, mastery: 0.55, tags: ['数学','概率'], template: 'detailed', status: 'learned' },
+      { id: 'c3', name: 'TCP三次握手', desc: 'TCP连接建立过程：SYN→SYN-ACK→ACK', date: ds1, mastery: 0.62, tags: ['网络','协议'], template: 'standard', status: 'learned' },
+      { id: 'c4', name: '机会成本', desc: '选择某方案时放弃的最佳替代方案的价值', date: ds3, mastery: 0.88, tags: ['经济学'], template: 'simple', status: 'learned' },
+      { id: 'c5', name: '艾宾浩斯遗忘曲线', desc: '记忆随时间衰减的规律，复习可以重塑曲线', date: ds2, mastery: 0.45, tags: ['心理学','记忆'], template: 'standard', status: 'learned' },
+    ],
+    records: [
+      { id: 'r1', conceptId: 'c1', date: ds3, content: '用费曼法学了递归，举了俄罗斯套娃的例子' },
+      { id: 'r2', conceptId: 'c2', date: ds2, content: '贝叶斯定理的核心：先验概率 × 似然比 = 后验概率' },
+      { id: 'r3', conceptId: 'c3', date: ds1, content: '三次握手确保双方都能收发数据' },
+    ],
+    reviews: [
+      { id: 'rv1', conceptId: 'c1', scheduledDate: ds4, status: 'pending', result: null },
+      { id: 'rv2', conceptId: 'c5', scheduledDate: today, status: 'pending', result: null },
+      { id: 'rv3', conceptId: 'c2', scheduledDate: ds5, status: 'pending', result: null },
+      { id: 'rv4', conceptId: 'c4', scheduledDate: today, status: 'done', result: 'correct' },
+    ],
+    connections: [
+      { from: 'c1', to: 'c2', type: 'similar', desc: '递归和贝叶斯都涉及"自我引用"的结构' },
+      { from: 'c3', to: 'c1', type: 'prerequisite', desc: '理解TCP握手需要先懂状态机，而递归是状态机的基础' },
+      { from: 'c4', to: 'c2', type: 'application', desc: '机会成本决策可以用贝叶斯更新来优化' },
+    ],
+    settings: { path: './学习记录/', template: 'standard', reminder: 'browser', time: '09:00' },
+    streak: 3,
+    lastStudyDate: ds1
+  };
+}
+
+let data = loadData();
+if (data.concepts.length === 0) {
+  data = loadDemoData();
+  saveData(data);
+}
+
+// ==================== Navigation ====================
+function switchSection(id) {
+  document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.querySelector(`.nav-links a[href="#${id}"]`)?.classList.add('active');
+  if (id === 'review') { renderCalendar(); renderReviewQueue(); renderMasteryList(); }
+  if (id === 'report') { renderReport(); }
+  if (id === 'knowledge') { renderGraph(); renderConceptList(); }
+  if (id === 'workspace') { renderConceptCards(); }
+  if (id === 'settings') { renderSettings(); }
+}
+
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    switchSection(a.getAttribute('href').slice(1));
+  });
+});
+
+function switchTab(el, tabId) {
+  const parent = el.closest('section') || el.closest('.tab-content')?.parentElement;
+  if (!parent) return;
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(tabId)?.classList.add('active');
+}
+
+function switchTabDirect(tabId) {
+  document.getElementById(tabId)?.closest('section')?.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId)?.classList.add('active');
+}
+
+// ==================== Chat ====================
+let currentTopic = '新主题';
+let chatHistory = [];
+
+function selectTopic(el, topic) {
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentTopic = topic;
+  if (topic !== '新主题') {
+    const existing = data.concepts.find(c => c.name === topic);
+    if (existing) {
+      addAIMsg(`📚 你在 ${existing.date} 学过「${topic}」，当前掌握度 ${Math.round(existing.mastery*100)}%。\n\n你想：\n- 🔍 继续深化学习\n- 📅 直接进入复习\n- 🔄 重新学习（覆盖原记录）`);
+    }
+  }
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addUserMsg(text);
+  setTimeout(() => processUserInput(text), 500 + Math.random() * 500);
+}
+
+function addUserMsg(text) {
+  const el = document.createElement('div');
+  el.className = 'chat-msg user';
+  el.textContent = text;
+  document.getElementById('chat-messages').appendChild(el);
+  scrollChat();
+}
+
+function addAIMsg(html) {
+  const el = document.createElement('div');
+  el.className = 'chat-msg ai';
+  el.innerHTML = html;
+  document.getElementById('chat-messages').appendChild(el);
+  scrollChat();
+}
+
+function scrollChat() {
+  const box = document.getElementById('chat-messages');
+  box.scrollTop = box.scrollHeight;
+}
+
+function processUserInput(text) {
+  const lower = text.toLowerCase();
+
+  // Check if it's a topic to learn
+  if (chatHistory.length === 0 || currentTopic === '新主题') {
+    // Starting a new learning session
+    const existing = data.concepts.find(c => c.name === text || c.name.toLowerCase() === lower);
+    if (existing) {
+      currentTopic = existing.name;
+      addAIMsg(`📚 你已经学过「${currentTopic}」了！当前掌握度 <strong>${Math.round(existing.mastery*100)}%</strong>。\n\n你想继续深化还是复习？`);
+      return;
+    }
+    currentTopic = text;
+    chatHistory = [{ role: 'topic', text }];
+    addAIMsg(`🎯 好的，让我们来学习「<strong>${text}</strong>」！\n\n请用你自己的话解释一下：<strong>什么是${text}？</strong>\n\n不要查资料，用大白话说就行。说得不准确没关系，我会帮你纠正。`);
+    return;
+  }
+
+  // Feynman dialogue flow
+  const step = chatHistory.filter(m => m.role === 'user').length;
+
+  if (step === 1) {
+    // First explanation - validate and probe
+    chatHistory.push({ role: 'user', text });
+    const quality = assessQuality(text);
+    const mScore = quality > 0.7 ? 0.6 : quality > 0.4 ? 0.4 : 0.3;
+    addAIMsg(`👍 不错的起点！让我确认一下你的理解：\n\n<strong>追问：</strong>你能举一个具体的例子来说明「${currentTopic}」吗？\n\n<span class="mastery-badge ${mScore>0.5?'mastery-mid':'mastery-low'}">当前掌握度评估：${Math.round(mScore*100)}%</span>`);
+    return;
+  }
+
+  if (step === 2) {
+    chatHistory.push({ role: 'user', text });
+    addAIMsg(`✅ 很好！你抓住了核心。\n\n<strong>再问一个：</strong>「${currentTopic}」和你已经知道的某个概念有什么联系？能想到什么相似或相反的东西吗？\n\n这一步是为了帮你<strong>串联知识</strong>。`);
+    return;
+  }
+
+  if (step === 3) {
+    chatHistory.push({ role: 'user', text });
+    addAIMsg(`🔗 太棒了！知识网络正在形成。\n\n现在让我帮你整理成<strong>概念卡</strong>。你想用哪种模板？\n\n- 📄 <strong>简洁版</strong> — 核心要点，快速记录\n- 📋 <strong>标准版</strong> — 平衡详细度，推荐日常使用\n- 📖 <strong>详细版</strong> — 复杂概念，深度理解\n\n直接告诉我你的选择。`);
+    return;
+  }
+
+  if (step >= 3) {
+    chatHistory.push({ role: 'user', text });
+    let tpl = 'standard';
+    if (text.includes('简洁') || text.includes('简单')) tpl = 'simple';
+    if (text.includes('详细') || text.includes('深度')) tpl = 'detailed';
+
+    // Generate concept card
+    const concept = {
+      id: 'c' + Date.now(),
+      name: currentTopic,
+      desc: chatHistory[1]?.text || currentTopic,
+      date: new Date().toISOString().split('T')[0],
+      mastery: 0.6,
+      tags: ['新学习'],
+      template: tpl,
+      status: 'learned'
+    };
+    data.concepts.push(concept);
+    data.records.push({ id: 'r' + Date.now(), conceptId: concept.id, date: concept.date, content: chatHistory.map(m => m.text).join('\n') });
+
+    // Create review schedule
+    createReviewSchedule(concept.id, concept.date);
+
+    // Update streak
+    updateStreak();
+
+    saveData(data);
+
+    addAIMsg(`✅ 概念卡已生成！\n\n<strong>「${currentTopic}」</strong>已保存到你的知识库。\n\n📅 <strong>复习计划已创建：</strong>\n- 第1次复习：明天\n- 第2次复习：3天后\n- 第3次复习：7天后\n- 第4次复习：30天后\n\n💡 想继续学习其他内容，还是深入探讨这个主题？`);
+
+    chatHistory = [];
+    currentTopic = '新主题';
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('.topic-chip').classList.add('active');
+  }
+}
+
+function assessQuality(text) {
+  let score = 0;
+  if (text.length > 20) score += 0.2;
+  if (text.length > 50) score += 0.1;
+  if (text.length > 100) score += 0.1;
+  if (/因为|所以|如果|那么|例如|比如/.test(text)) score += 0.2;
+  if (/就像|好比|类似于|等同于/.test(text)) score += 0.15;
+  if (/区别|不同|相反|类似/.test(text)) score += 0.15;
+  return Math.min(score, 1);
+}
+
+function createReviewSchedule(conceptId, startDate) {
+  const intervals = [1, 3, 7, 30];
+  intervals.forEach(days => {
+    const d = new Date(startDate);
+    d.setDate(d.getDate() + days);
+    data.reviews.push({
+      id: 'rv' + Date.now() + days,
+      conceptId,
+      scheduledDate: d.toISOString().split('T')[0],
+      status: 'pending',
+      result: null
+    });
+  });
+}
+
+function updateStreak() {
+  const today = new Date().toISOString().split('T')[0];
+  if (data.lastStudyDate === today) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  if (data.lastStudyDate === yesterday.toISOString().split('T')[0]) {
+    data.streak++;
+  } else {
+    data.streak = 1;
+  }
+  data.lastStudyDate = today;
+}
+
+// ==================== Concept Cards ====================
+function renderConceptCards() {
+  const grid = document.getElementById('concept-grid');
+  if (!grid) return;
+  if (data.concepts.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>还没有概念卡，开始学习第一个主题吧！</p></div>';
+    return;
+  }
+  grid.innerHTML = data.concepts.map(c => {
+    const mClass = c.mastery >= 0.7 ? 'type-learned' : c.mastery >= 0.5 ? 'type-review' : 'type-weak';
+    const mColor = c.mastery >= 0.7 ? 'var(--success)' : c.mastery >= 0.5 ? 'var(--warn)' : 'var(--danger)';
+    const tagHtml = (c.tags||[]).map(t => `<span class="cc-tag tag-feynman">${t}</span>`).join('');
+    return `<div class="concept-card ${mClass}" onclick="showConceptDetail('${c.id}')">
+      <div class="cc-header"><div class="cc-title">${c.name}</div><div class="cc-date">${c.date}</div></div>
+      <div class="cc-desc">${c.desc}</div>
+      <div class="cc-tags">${tagHtml} <span class="cc-tag tag-ebbinghaus">${c.template||'standard'}</span></div>
+      <div class="cc-mastery">
+        <div class="mastery-bar"><div class="mastery-fill" style="width:${c.mastery*100}%;background:${mColor}"></div></div>
+        <div class="mastery-text" style="color:${mColor}">${Math.round(c.mastery*100)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCards(type) {
+  const filtered = type === 'all' ? data.concepts :
+    type === 'learned' ? data.concepts.filter(c => c.mastery >= 0.7) :
+    type === 'review' ? data.concepts.filter(c => c.mastery >= 0.5 && c.mastery < 0.7) :
+    data.concepts.filter(c => c.mastery < 0.5);
+  const grid = document.getElementById('concept-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>该分类下没有概念</p></div>';
+    return;
+  }
+  // Re-render with filtered
+  const orig = data.concepts;
+  data.concepts = filtered;
+  renderConceptCards();
+  data.concepts = orig;
+}
+
+function showConceptDetail(id) {
+  const c = data.concepts.find(x => x.id === id);
+  if (!c) return;
+  const reviews = data.reviews.filter(r => r.conceptId === id);
+  const connections = data.connections.filter(x => x.from === id || x.to === id);
+  const connHtml = connections.map(conn => {
+    const other = conn.from === id ? conn.to : conn.from;
+    const oc = data.concepts.find(x => x.id === other);
+    return oc ? `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:14px">🔗 <strong>${oc.name}</strong>：${conn.desc}</div>` : '';
+  }).join('');
+  const reviewHtml = reviews.map(r => `<div style="padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)">
+    ${r.status === 'done' ? '✅' : '⏳'} ${r.scheduledDate} ${r.status === 'done' ? '(已完成)' : '(待复习)'}
+  </div>`).join('');
+
+  showToast(`${c.name}：${c.desc}\n掌握度：${Math.round(c.mastery*100)}% | 模板：${c.template}`);
+}
+
+function showTemplateSelect() {
+  showToast('在费曼对话中学习新主题后，会自动生成概念卡');
+}
+
+function searchConcepts(q) {
+  const list = document.getElementById('concept-list');
+  const filtered = q ? data.concepts.filter(c => c.name.includes(q) || c.desc.includes(q) || (c.tags||[]).some(t => t.includes(q))) : data.concepts;
+  renderConceptListData(list, filtered);
+}
+
+// ==================== Knowledge Graph ====================
+function renderGraph() {
+  const canvas = document.getElementById('graph-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * 2;
+  canvas.height = rect.height * 2;
+  ctx.scale(2, 2);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (data.concepts.length === 0) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('学习一些概念后，知识图谱会自动生成', W/2, H/2);
+    return;
+  }
+
+  // Layout nodes in a circle
+  const cx = W / 2, cy = H / 2;
+  const r = Math.min(W, H) * 0.35;
+  const nodes = data.concepts.map((c, i) => {
+    const angle = (i / data.concepts.length) * Math.PI * 2 - Math.PI / 2;
+    return { ...c, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  });
+
+  // Draw connections
+  data.connections.forEach(conn => {
+    const from = nodes.find(n => n.id === conn.from);
+    const to = nodes.find(n => n.id === conn.to);
+    if (!from || !to) return;
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.strokeStyle = conn.type === 'similar' ? '#8b5cf6' : conn.type === 'prerequisite' ? '#3b82f6' : '#10b981';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Label
+    const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    const typeLabel = conn.type === 'similar' ? '相似' : conn.type === 'prerequisite' ? '前置' : '应用';
+    ctx.fillText(typeLabel, mx, my - 6);
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const color = n.mastery >= 0.7 ? '#10b981' : n.mastery >= 0.5 ? '#f59e0b' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 28, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const displayName = n.name.length > 5 ? n.name.slice(0, 5) + '..' : n.name;
+    ctx.fillText(displayName, n.x, n.y);
+
+    ctx.fillStyle = color;
+    ctx.font = '10px sans-serif';
+    ctx.fillText(Math.round(n.mastery * 100) + '%', n.x, n.y + 18);
+  });
+}
+
+// ==================== Concept List ====================
+function renderConceptList() {
+  renderConceptListData(document.getElementById('concept-list'), data.concepts);
+}
+
+function renderConceptListData(container, concepts) {
+  if (!container) return;
+  if (concepts.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📚</div><p>知识库为空</p></div>';
+    return;
+  }
+  container.innerHTML = concepts.map(c => {
+    const mColor = c.mastery >= 0.7 ? 'var(--success)' : c.mastery >= 0.5 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="review-item" onclick="showConceptDetail('${c.id}')">
+      <div class="ri-icon" style="background:${c.mastery>=0.7?'#d1fae5':c.mastery>=0.5?'#fef3c7':'#fef2f2'};font-size:16px">${c.mastery>=0.7?'✅':c.mastery>=0.5?'⚠️':'🔴'}</div>
+      <div class="ri-info">
+        <div class="ri-title">${c.name}</div>
+        <div class="ri-meta">${c.desc.slice(0,40)}... · ${c.date}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:${mColor};font-size:15px">${Math.round(c.mastery*100)}%</div>
+        <div style="font-size:11px;color:var(--muted)">掌握度</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== Calendar ====================
+let calYear = 2026, calMonth = 4; // 0-indexed
+
+function renderCalendar() {
+  const grid = document.getElementById('calendar-grid');
+  if (!grid) return;
+  const label = document.getElementById('cal-month-label');
+  label.textContent = `${calYear}年${calMonth + 1}月`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+
+  let html = ['日','一','二','三','四','五','六'].map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const reviews = data.reviews.filter(r => r.scheduledDate === dateStr);
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const classes = ['cal-day'];
+    if (isToday) classes.push('today');
+    if (reviews.length > 0) classes.push('has-review');
+    html += `<div class="${classes.join(' ')}" data-count="${reviews.length}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function changeMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function showDayDetail(dateStr) {
+  const reviews = data.reviews.filter(r => r.scheduledDate === dateStr);
+  const detail = document.getElementById('cal-detail');
+  const title = document.getElementById('cal-detail-title');
+  const content = document.getElementById('cal-detail-content');
+  if (reviews.length === 0) {
+    detail.style.display = 'none';
+    return;
+  }
+  detail.style.display = 'block';
+  title.textContent = `${dateStr} 的复习计划`;
+  content.innerHTML = reviews.map(r => {
+    const c = data.concepts.find(x => x.id === r.conceptId);
+    if (!c) return '';
+    const statusIcon = r.status === 'done' ? '✅' : '⏳';
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+      <span>${statusIcon}</span>
+      <strong>${c.name}</strong>
+      <span style="color:var(--muted);font-size:13px">掌握度 ${Math.round(c.mastery*100)}%</span>
+      ${r.status === 'pending' ? `<button class="btn btn-success btn-sm" style="margin-left:auto" onclick="completeReview('${r.id}')">完成复习</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ==================== Review Queue ====================
+function renderReviewQueue() {
+  const today = new Date().toISOString().split('T')[0];
+  const overdue = data.reviews.filter(r => r.status === 'pending' && r.scheduledDate < today);
+  const todayReviews = data.reviews.filter(r => r.status === 'pending' && r.scheduledDate === today);
+  const done = data.reviews.filter(r => r.status === 'done');
+
+  document.getElementById('review-overdue').textContent = overdue.length;
+  document.getElementById('review-today').textContent = todayReviews.length;
+  document.getElementById('review-done').textContent = done.length;
+
+  const queue = document.getElementById('review-queue');
+  const allPending = [...overdue, ...todayReviews];
+
+  if (allPending.length === 0) {
+    queue.innerHTML = '<div class="empty-state"><div class="empty-icon">🎉</div><p>今日复习已全部完成！</p></div>';
+    return;
+  }
+
+  queue.innerHTML = allPending.map(r => {
+    const c = data.concepts.find(x => x.id === r.conceptId);
+    if (!c) return '';
+    const isOverdue = r.scheduledDate < today;
+    const iconClass = isOverdue ? 'overdue' : 'today';
+    const icon = isOverdue ? '🔴' : '📋';
+    return `<div class="review-item">
+      <div class="ri-icon ${iconClass}">${icon}</div>
+      <div class="ri-info">
+        <div class="ri-title">${c.name}</div>
+        <div class="ri-meta">${isOverdue ? '逾期' : '今日'} · 掌握度 ${Math.round(c.mastery*100)}% · ${c.desc.slice(0,30)}...</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="completeReview('${r.id}')">开始复习</button>
+    </div>`;
+  }).join('');
+}
+
+function completeReview(reviewId) {
+  const r = data.reviews.find(x => x.id === reviewId);
+  if (!r) return;
+  r.status = 'done';
+  r.result = 'correct';
+
+  // Update mastery with Bayesian-like update
+  const c = data.concepts.find(x => x.id === r.conceptId);
+  if (c) {
+    c.mastery = Math.min(0.95, c.mastery + 0.15);
+  }
+
+  saveData(data);
+  showToast('✅ 复习完成！掌握度已更新');
+}
+
+// ==================== Mastery List ====================
+function renderMasteryList() {
+  const deep = data.concepts.filter(c => c.mastery > 0.85).length;
+  const skilled = data.concepts.filter(c => c.mastery >= 0.7 && c.mastery <= 0.85).length;
+  const basic = data.concepts.filter(c => c.mastery >= 0.5 && c.mastery < 0.7).length;
+  const weak = data.concepts.filter(c => c.mastery < 0.5).length;
+
+  document.getElementById('mastery-deep').textContent = deep;
+  document.getElementById('mastery-skilled').textContent = skilled;
+  document.getElementById('mastery-basic').textContent = basic;
+  document.getElementById('mastery-weak').textContent = weak;
+
+  const list = document.getElementById('mastery-list');
+  const sorted = [...data.concepts].sort((a, b) => a.mastery - b.mastery);
+  list.innerHTML = sorted.map(c => {
+    const mColor = c.mastery >= 0.7 ? 'var(--success)' : c.mastery >= 0.5 ? 'var(--warn)' : 'var(--danger)';
+    const mLabel = c.mastery >= 0.85 ? '深度内化' : c.mastery >= 0.7 ? '熟练掌握' : c.mastery >= 0.5 ? '基本掌握' : c.mastery >= 0.3 ? '初步理解' : '未掌握';
+    return `<div class="review-item">
+      <div class="ri-info">
+        <div class="ri-title">${c.name}</div>
+        <div class="ri-meta">${mLabel} · ${c.tags?.join(', ') || ''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;min-width:140px">
+        <div class="mastery-bar" style="flex:1"><div class="mastery-fill" style="width:${c.mastery*100}%;background:${mColor}"></div></div>
+        <div class="mastery-text" style="color:${mColor}">${Math.round(c.mastery*100)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== Report ====================
+function renderReport() {
+  const total = data.concepts.length;
+  const mastered = data.concepts.filter(c => c.mastery >= 0.7).length;
+  const avgMastery = total > 0 ? Math.round(data.concepts.reduce((s, c) => s + c.mastery, 0) / total * 100) : 0;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-mastered').textContent = mastered;
+  document.getElementById('stat-streak').textContent = data.streak;
+  document.getElementById('stat-avg-mastery').textContent = avgMastery + '%';
+
+  // Weekly chart
+  const weeklyChart = document.getElementById('weekly-chart');
+  const dayNames = ['日','一','二','三','四','五','六'];
+  const today = new Date();
+  const weekData = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const count = data.concepts.filter(c => c.date === ds).length;
+    weekData.push({ label: dayNames[d.getDay()], val: count });
+  }
+  const maxW = Math.max(...weekData.map(d => d.val), 1);
+  weeklyChart.innerHTML = weekData.map(d =>
+    `<div class="chart-bar" style="height:${Math.max(d.val/maxW*140, 4)}px;background:${d.val>0?'var(--primary)':'#e2e8f0'}" data-label="${d.label}" data-val="${d.val}"></div>`
+  ).join('');
+
+  // Mastery chart
+  const masteryChart = document.getElementById('mastery-chart');
+  const mRanges = [
+    { label: '<30%', count: data.concepts.filter(c => c.mastery < 0.3).length, color: 'var(--danger)' },
+    { label: '30-50%', count: data.concepts.filter(c => c.mastery >= 0.3 && c.mastery < 0.5).length, color: '#f97316' },
+    { label: '50-70%', count: data.concepts.filter(c => c.mastery >= 0.5 && c.mastery < 0.7).length, color: 'var(--warn)' },
+    { label: '70-85%', count: data.concepts.filter(c => c.mastery >= 0.7 && c.mastery < 0.85).length, color: 'var(--primary)' },
+    { label: '>85%', count: data.concepts.filter(c => c.mastery >= 0.85).length, color: 'var(--success)' },
+  ];
+  const maxM = Math.max(...mRanges.map(r => r.count), 1);
+  masteryChart.innerHTML = mRanges.map(r =>
+    `<div class="chart-bar" style="height:${Math.max(r.count/maxM*140, 4)}px;background:${r.color}" data-label="${r.label}" data-val="${r.count}"></div>`
+  ).join('');
+
+  // Weekly report
+  renderWeeklyReport();
+
+  // Trend chart
+  const trendChart = document.getElementById('trend-chart');
+  const trendData = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const count = data.concepts.filter(c => c.date === ds).length;
+    trendData.push({ label: d.getDate() + '日', val: count });
+  }
+  const maxT = Math.max(...trendData.map(d => d.val), 1);
+  trendChart.innerHTML = trendData.map(d =>
+    `<div class="chart-bar" style="height:${Math.max(d.val/maxT*180, 3)}px;background:${d.val>0?'var(--purple)':'#e2e8f0'}" data-label="${d.label}" data-val="${d.val}"></div>`
+  ).join('');
+}
+
+function renderWeeklyReport() {
+  const report = document.getElementById('weekly-report');
+  const today = new Date();
+  const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 7);
+  const weekConcepts = data.concepts.filter(c => new Date(c.date) >= weekAgo);
+  const weekReviews = data.reviews.filter(r => r.status === 'done');
+  const avgMastery = data.concepts.length > 0 ? Math.round(data.concepts.reduce((s, c) => s + c.mastery, 0) / data.concepts.length * 100) : 0;
+
+  report.innerHTML = `
+    <div class="report-header">
+      <h3>📅 本周学习报告</h3>
+      <span class="report-period">${weekAgo.toISOString().split('T')[0]} ~ ${today.toISOString().split('T')[0]}</span>
+    </div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="stat-card"><div class="stat-val" style="color:var(--primary)">${weekConcepts.length}</div><div class="stat-label">新学概念</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--success)">${weekReviews.length}</div><div class="stat-label">完成复习</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--purple)">${avgMastery}%</div><div class="stat-label">平均掌握度</div></div>
+    </div>
+    <h4 style="margin-bottom:12px">📝 本周学习内容</h4>
+    ${weekConcepts.length > 0 ? weekConcepts.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:14px">
+      <strong>${c.name}</strong> · 掌握度 ${Math.round(c.mastery*100)}% · ${c.date}
+    </div>`).join('') : '<p style="color:var(--muted)">本周还没有学习记录</p>'}
+    <div style="margin-top:16px;padding:16px;background:#f0fdf4;border-radius:12px;font-size:14px">
+      <strong>💡 学习建议：</strong><br>
+      ${data.streak > 0 ? `你已经连续学习 ${data.streak} 天了，继续保持！` : '今天开始学习，建立你的学习习惯。'}
+      ${data.concepts.filter(c => c.mastery < 0.5).length > 0 ? `<br>⚠️ 有 ${data.concepts.filter(c => c.mastery < 0.5).length} 个概念掌握度较低，建议优先复习。` : ''}
+    </div>
+  `;
+}
+
+// ==================== Settings ====================
+function renderSettings() {
+  document.getElementById('set-path').value = data.settings.path;
+  document.getElementById('set-template').value = data.settings.template;
+  document.getElementById('set-reminder').value = data.settings.reminder;
+  document.getElementById('set-time').value = data.settings.time;
+  document.getElementById('set-concept-count').textContent = data.concepts.length;
+  document.getElementById('set-record-count').textContent = data.records.length;
+  document.getElementById('set-review-count').textContent = data.reviews.filter(r => r.status === 'done').length;
+  document.getElementById('set-storage').textContent = Math.round(new Blob([JSON.stringify(data)]).size / 1024);
+}
+
+function saveSettings() {
+  data.settings.path = document.getElementById('set-path').value;
+  data.settings.template = document.getElementById('set-template').value;
+  data.settings.reminder = document.getElementById('set-reminder').value;
+  data.settings.time = document.getElementById('set-time').value;
+  saveData(data);
+  showToast('✅ 设置已保存');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `learning-coach-${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📤 数据已导出');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported.concepts && imported.reviews) {
+        data = imported;
+        saveData(data);
+        showToast('📥 数据导入成功');
+      } else {
+        showToast('❌ 无效的数据文件');
+      }
+    } catch { showToast('❌ 文件解析失败'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (confirm('确定要清空所有数据吗？此操作不可恢复。')) {
+    data = getDefaultData();
+    saveData(data);
+    showToast('🗑️ 数据已清空');
+  }
+}
+
+// ==================== Toast ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ==================== Init ====================
+function refreshAll() {
+  const activeSection = document.querySelector('section[style*="block"]') || document.getElementById('workspace');
+  if (activeSection) {
+    const id = activeSection.id;
+    if (id === 'workspace') renderConceptCards();
+    if (id === 'knowledge') { renderGraph(); renderConceptList(); }
+    if (id === 'review') { renderCalendar(); renderReviewQueue(); renderMasteryList(); }
+    if (id === 'report') renderReport();
+    if (id === 'settings') renderSettings();
+  }
+}
+
+// Initial render
+renderConceptCards();
+renderGraph();
+
+// Handle window resize for graph
+window.addEventListener('resize', () => {
+  if (document.getElementById('knowledge').style.display !== 'none') renderGraph();
+});
+</script>
+</body>
+</html>
